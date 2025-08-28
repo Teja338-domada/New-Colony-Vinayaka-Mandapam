@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Temple Website • Donations</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    /* smooth hash routing transitions */
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body class="bg-yellow-50 text-gray-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-yellow-600 text-white p-4 shadow-lg">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <a href="#/" class="text-2xl font-extrabold tracking-wide">Temple Name</a>
+      <nav class="space-x-4 text-white/90">
+        <a href="#/" class="hover:underline">Home</a>
+        <a href="#/donations" class="hover:underline">Donations</a>
+        <a href="#/login" id="navAdmin" class="hover:underline">Admin</a>
+        <button id="navLogout" class="hidden hover:underline" onclick="logout()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1">
+    <div class="max-w-6xl mx-auto p-6">
+
+      <!-- HOME -->
+      <section id="view-home" class="view active">
+        <h2 class="text-3xl font-bold text-yellow-700 mb-4">Welcome to Our Temple</h2>
+        <p class="mb-6 text-gray-700">Experience serenity, devotion, and community service.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <img src="https://via.placeholder.com/600x400?text=Temple+Image+1" class="rounded-xl shadow" alt="Temple 1">
+          <img src="https://via.placeholder.com/600x400?text=Temple+Image+2" class="rounded-xl shadow" alt="Temple 2">
+          <img src="https://via.placeholder.com/600x400?text=Temple+Image+3" class="rounded-xl shadow" alt="Temple 3">
+        </div>
+
+        <div class="flex justify-center">
+          <iframe width="800" height="450" class="rounded-xl shadow-lg max-w-full"
+            src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+            title="Temple Video" frameborder="0" allowfullscreen></iframe>
+        </div>
+      </section>
+
+      <!-- DONATIONS (PUBLIC) -->
+      <section id="view-donations" class="view">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-3xl font-bold text-yellow-800">Donation Details</h2>
+          <div class="text-sm">
+            <a href="#/login" class="text-yellow-700 hover:underline">Admin Login</a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow p-4">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left">
+              <thead>
+                <tr class="text-gray-600 text-sm">
+                  <th class="py-2 px-3">#</th>
+                  <th class="py-2 px-3">Donor Name</th>
+                  <th class="py-2 px-3">Amount (₹)</th>
+                  <th class="py-2 px-3">Date</th>
+                  <th class="py-2 px-3">Note</th>
+                </tr>
+              </thead>
+              <tbody id="publicTableBody" class="text-gray-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOGIN -->
+      <section id="view-login" class="view">
+        <div class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow">
+          <h2 class="text-2xl font-bold text-center mb-4">Admin Login</h2>
+          <div class="space-y-3">
+            <input id="loginUser" type="text" placeholder="Username" class="border p-2 w-full rounded">
+            <input id="loginPass" type="password" placeholder="Password" class="border p-2 w-full rounded">
+            <button onclick="login()" class="w-full bg-yellow-600 text-white py-2 rounded hover:bg-yellow-700">Login</button>
+            <p class="text-xs text-center text-gray-500">Default: <span class="font-semibold">admin</span> / <span class="font-semibold">admin123</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="view-admin" class="view">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-3xl font-bold text-yellow-800">Admin • Manage Donations</h2>
+          <div class="space-x-2">
+            <button onclick="exportToExcel()" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Export Excel</button>
+            <button onclick="logout()" class="bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300">Logout</button>
+          </div>
+        </div>
+
+        <!-- Add Donation Form -->
+        <div class="bg-white rounded-2xl shadow p-4 mb-6">
+          <h3 class="text-xl font-semibold mb-3">Add Donation</h3>
+          <div class="grid md:grid-cols-4 gap-3">
+            <input id="donorName" type="text" placeholder="Donor Name" class="border p-2 rounded">
+            <input id="donationAmount" type="number" placeholder="Amount (₹)" class="border p-2 rounded">
+            <input id="donationNote" type="text" placeholder="Note (optional)" class="border p-2 rounded">
+            <button onclick="addDonation()" class="bg-yellow-600 text-white rounded px-4 py-2 hover:bg-yellow-700">Add</button>
+          </div>
+        </div>
+
+        <!-- Admin Table -->
+        <div class="bg-white rounded-2xl shadow p-4">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left">
+              <thead>
+                <tr class="text-gray-600 text-sm">
+                  <th class="py-2 px-3">#</th>
+                  <th class="py-2 px-3">Donor Name</th>
+                  <th class="py-2 px-3">Amount (₹)</th>
+                  <th class="py-2 px-3">Date</th>
+                  <th class="py-2 px-3">Note</th>
+                  <th class="py-2 px-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody" class="text-gray-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-yellow-600 text-white text-center p-4">
+    © <span id="year"></span> Temple Website. All Rights Reserved.
+  </footer>
+
+  <script>
+    // ---- Utilities & State ----
+    const STORAGE_KEY = "donations";
+    const AUTH_KEY = "isAdmin";
+    const donations = loadDonations();
+
+    function loadDonations() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveDonations() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(donations));
+    }
+    function isAdmin() {
+      return localStorage.getItem(AUTH_KEY) === "true";
+    }
+
+    // ---- Navbar auth toggle ----
+    function refreshNav() {
+      const navAdmin = document.getElementById("navAdmin");
+      const navLogout = document.getElementById("navLogout");
+      if (isAdmin()) {
+        navAdmin.classList.add("hidden");
+        navLogout.classList.remove("hidden");
+      } else {
+        navAdmin.classList.remove("hidden");
+        navLogout.classList.add("hidden");
+      }
+    }
+
+    // ---- Routing ----
+    const routes = {
+      "#/": "view-home",
+      "#/donations": "view-donations",
+      "#/login": "view-login",
+      "#/admin": "view-admin",
+    };
+
+    function showView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const el = document.getElementById(id);
+      if (el) el.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function guardAndRender(hash) {
+      const target = routes[hash] || routes["#/"];
+      if (target === "view-admin" && !isAdmin()) {
+        alert("Please login to access the admin panel.");
+        location.hash = "#/login";
+        return;
+      }
+      showView(target);
+      refreshNav();
+      if (target === "view-donations") renderPublicTable();
+      if (target === "view-admin") renderAdminTable();
+    }
+
+    window.addEventListener("hashchange", () => guardAndRender(location.hash));
+    window.addEventListener("load", () => {
+      document.getElementById("year").textContent = new Date().getFullYear();
+      guardAndRender(location.hash || "#/");
+    });
+
+    // ---- Login / Logout ----
+    function login() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      if (u === "admin" && p === "admin123") {
+        localStorage.setItem(AUTH_KEY, "true");
+        location.hash = "#/admin";
+      } else {
+        alert("Invalid credentials");
+      }
+    }
+    function logout() {
+      localStorage.removeItem(AUTH_KEY);
+      location.hash = "#/login";
+    }
+
+    // ---- Render Tables ----
+    function renderPublicTable() {
+      const tbody = document.getElementById("publicTableBody");
+      tbody.innerHTML = "";
+      donations.forEach((d, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 px-3">${i + 1}</td>
+          <td class="py-2 px-3">${escapeHtml(d.name)}</td>
+          <td class="py-2 px-3">₹${Number(d.amount).toLocaleString("en-IN")}</td>
+          <td class="py-2 px-3">${d.date}</td>
+          <td class="py-2 px-3">${escapeHtml(d.note || "")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById("adminTableBody");
+      tbody.innerHTML = "";
+      donations.forEach((d, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 px-3">${i + 1}</td>
+          <td class="py-2 px-3">${escapeHtml(d.name)}</td>
+          <td class="py-2 px-3">₹${Number(d.amount).toLocaleString("en-IN")}</td>
+          <td class="py-2 px-3">${d.date}</td>
+          <td class="py-2 px-3">${escapeHtml(d.note || "")}</td>
+          <td class="py-2 px-3">
+            <button class="text-sm bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700" onclick="deleteDonation(${i})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ---- Add / Delete ----
+    function addDonation() {
+      const nameEl = document.getElementById("donorName");
+      const amountEl = document.getElementById("donationAmount");
+      const noteEl = document.getElementById("donationNote");
+
+      const name = nameEl.value.trim();
+      const amount = amountEl.value;
+      const note = noteEl.value.trim();
+
+      if (!name || !amount) {
+        alert("Please enter donor name and amount.");
+        return;
+      }
+
+      const entry = {
+        name,
+        amount: Number(amount),
+        note,
+        date: new Date().toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "2-digit" })
+      };
+
+      donations.push(entry);
+      saveDonations();
+      nameEl.value = "";
+      amountEl.value = "";
+      noteEl.value = "";
+      renderAdminTable();
+    }
+
+    function deleteDonation(index) {
+      if (!confirm("Delete this donation?")) return;
+      donations.splice(index, 1);
+      saveDonations();
+      renderAdminTable();
+    }
+
+    // ---- Excel Export ----
+    function exportToExcel() {
+      if (donations.length === 0) {
+        alert("No donations to export.");
+        return;
+      }
+      // Map to a clean JSON for sheet
+      const rows = donations.map((d, i) => ({
+        "S.No": i + 1,
+        "Donor Name": d.name,
+        "Amount (₹)": d.amount,
+        "Date": d.date,
+        "Note": d.note || ""
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Donations");
+      XLSX.writeFile(wb, "donations.xlsx");
+    }
+
+    // ---- XSS-safe text ----
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+  </script>
+</body>
+</html>
